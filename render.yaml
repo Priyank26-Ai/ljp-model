@@ -1,0 +1,48 @@
+databases:
+  - name: ljpexam-db
+    plan: free
+    databaseName: ljp
+    user: ljp
+
+services:
+  - type: web
+    name: ljpexam-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ljpexam-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JOB_MODE
+        value: thread
+      - key: UPLOAD_DIR
+        value: /tmp/uploads
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ADMIN_EMAIL
+        value: admin@example.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: AI_PROVIDER
+        value: nvidia
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: NVIDIA_MODEL
+        value: nvidia/nemotron-3.5-super-vl-120b-a12b
+      - key: NVIDIA_BASE_URL
+        value: https://integrate.api.nvidia.com/v1
+
+  - type: web
+    name: ljpexam
+    runtime: docker
+    plan: free
+    rootDir: frontend
+    dockerCommand: node server.js
+    envVars:
+      - key: API_INTERNAL_URL
+        value: https://ljpexam-api.onrender.com
